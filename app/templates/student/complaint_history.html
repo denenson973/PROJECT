@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block title %}Complaint History{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header py-3 bg-white d-flex justify-content-between align-items-center">
+                <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-list me-2"></i>My Complaints</h6>
+                <a href="{{ url_for('student.submit_complaint') }}" class="btn btn-sm btn-primary">New Complaint</a>
+            </div>
+            <div class="card-body">
+                {% if complaints.items %}
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Complaint ID</th>
+                                <th>Category</th>
+                                <th>Title</th>
+                                <th>Date Submitted</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in complaints.items %}
+                            <tr>
+                                <td class="font-monospace text-muted">{{ c.complaint_id }}</td>
+                                <td>{{ c.category }}</td>
+                                <td><strong>{{ c.title }}</strong></td>
+                                <td>{{ c.created_at.strftime('%b %d, %Y') }}</td>
+                                <td>
+                                    {% if c.priority == 'High' %}
+                                        <span class="text-danger fw-bold"><i class="fas fa-arrow-up me-1"></i>High</span>
+                                    {% elif c.priority == 'Medium' %}
+                                        <span class="text-warning fw-bold"><i class="fas fa-minus me-1"></i>Medium</span>
+                                    {% else %}
+                                        <span class="text-info fw-bold"><i class="fas fa-arrow-down me-1"></i>Low</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if c.status == 'Pending' %}
+                                        <span class="badge bg-warning text-dark">{{ c.status }}</span>
+                                    {% elif c.status == 'In Progress' %}
+                                        <span class="badge bg-info text-dark">{{ c.status }}</span>
+                                    {% elif c.status == 'Resolved' %}
+                                        <span class="badge bg-success">{{ c.status }}</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">{{ c.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('student.complaint_detail', id=c.id) }}" class="btn btn-sm btn-outline-primary">Details</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                <nav aria-label="Page navigation" class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item {% if not complaints.has_prev %}disabled{% endif %}">
+                            <a class="page-link" href="{{ url_for('student.complaint_history', page=complaints.prev_num) if complaints.has_prev else '#' }}">Previous</a>
+                        </li>
+                        {% for page_num in complaints.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                            {% if page_num %}
+                                <li class="page-item {% if complaints.page == page_num %}active{% endif %}">
+                                    <a class="page-link" href="{{ url_for('student.complaint_history', page=page_num) }}">{{ page_num }}</a>
+                                </li>
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link">...</span></li>
+                            {% endif %}
+                        {% endfor %}
+                        <li class="page-item {% if not complaints.has_next %}disabled{% endif %}">
+                            <a class="page-link" href="{{ url_for('student.complaint_history', page=complaints.next_num) if complaints.has_next else '#' }}">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+                
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-folder-open fa-4x text-muted mb-3"></i>
+                    <h4>No Complaints Found</h4>
+                    <p class="text-muted">You haven't submitted any complaints yet.</p>
+                    <a href="{{ url_for('student.submit_complaint') }}" class="btn btn-primary mt-2">Submit Your First Complaint</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

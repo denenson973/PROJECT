@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Manage Complaints{% endblock %}
+
+{% block content %}
+<div class="card shadow mb-4">
+    <div class="card-header py-3 bg-white d-flex justify-content-between align-items-center">
+        <h6 class="m-0 font-weight-bold text-primary">All Complaints</h6>
+    </div>
+    <div class="card-body">
+        {% if complaints.items %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>ID</th>
+                        <th>Student</th>
+                        <th>Title</th>
+                        <th>Category</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Priority</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for c in complaints.items %}
+                    <tr>
+                        <td class="font-monospace text-muted">{{ c.complaint_id }}</td>
+                        <td>{{ c.author.full_name }}<br><small class="text-muted">{{ c.author.department }}</small></td>
+                        <td><strong>{{ c.title }}</strong></td>
+                        <td>{{ c.category }}</td>
+                        <td>{{ c.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            {% if c.status == 'Pending' %}
+                                <span class="badge bg-warning text-dark">{{ c.status }}</span>
+                            {% elif c.status == 'In Progress' %}
+                                <span class="badge bg-info text-dark">{{ c.status }}</span>
+                            {% elif c.status == 'Resolved' %}
+                                <span class="badge bg-success">{{ c.status }}</span>
+                            {% else %}
+                                <span class="badge bg-danger">{{ c.status }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if c.priority == 'High' %}
+                                <span class="text-danger fw-bold"><i class="fas fa-arrow-up me-1"></i>High</span>
+                            {% elif c.priority == 'Medium' %}
+                                <span class="text-warning fw-bold"><i class="fas fa-minus me-1"></i>Med</span>
+                            {% else %}
+                                <span class="text-info fw-bold"><i class="fas fa-arrow-down me-1"></i>Low</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{{ url_for('admin.update_complaint', id=c.id) }}" class="btn btn-sm btn-primary">Review</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        <!-- Pagination -->
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item {% if not complaints.has_prev %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('admin.complaint_management', page=complaints.prev_num) if complaints.has_prev else '#' }}">Previous</a>
+                </li>
+                {% for page_num in complaints.iter_pages(left_edge=1, right_edge=1, left_current=1, right_current=2) %}
+                    {% if page_num %}
+                        <li class="page-item {% if complaints.page == page_num %}active{% endif %}">
+                            <a class="page-link" href="{{ url_for('admin.complaint_management', page=page_num) }}">{{ page_num }}</a>
+                        </li>
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endfor %}
+                <li class="page-item {% if not complaints.has_next %}disabled{% endif %}">
+                    <a class="page-link" href="{{ url_for('admin.complaint_management', page=complaints.next_num) if complaints.has_next else '#' }}">Next</a>
+                </li>
+            </ul>
+        </nav>
+        {% else %}
+        <p class="text-center text-muted my-5">No complaints found in the system.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

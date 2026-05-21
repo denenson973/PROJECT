@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold mb-0">Complaint Details</h2>
+        <a href="javascript:history.back()" class="btn btn-outline-secondary"><i class="fa-solid fa-arrow-left me-2"></i>Back</a>
+    </div>
+
+    <div class="row">
+        <!-- Main Complaint Info -->
+        <div class="col-lg-8 mb-4">
+            <div class="card h-100">
+                <div class="card-header bg-white p-4 border-bottom">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <span class="badge bg-secondary mb-2">{{ complaint.complaint_id }}</span>
+                            <h3 class="fw-bold">{{ complaint.title }}</h3>
+                        </div>
+                        <div>
+                            {% if complaint.status == 'Pending' %}
+                                <span class="badge bg-warning text-dark fs-6">{{ complaint.status }}</span>
+                            {% elif complaint.status == 'In Progress' %}
+                                <span class="badge bg-info text-dark fs-6">{{ complaint.status }}</span>
+                            {% elif complaint.status == 'Resolved' %}
+                                <span class="badge bg-success fs-6">{{ complaint.status }}</span>
+                            {% elif complaint.status == 'Rejected' %}
+                                <span class="badge bg-danger fs-6">{{ complaint.status }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body p-4">
+                    <div class="mb-4">
+                        <h6 class="text-muted text-uppercase fw-bold mb-2">Description</h6>
+                        <p class="fs-5">{{ complaint.description }}</p>
+                    </div>
+
+                    {% if complaint.attachment_path %}
+                        <div class="mb-4">
+                            <h6 class="text-muted text-uppercase fw-bold mb-2">Attachment</h6>
+                            <a href="{{ url_for('static', filename='uploads/' + complaint.attachment_path) }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                <i class="fa-solid fa-paperclip me-1"></i> View Attachment
+                            </a>
+                        </div>
+                    {% endif %}
+
+                    {% if complaint.admin_remark %}
+                        <div class="alert alert-info border-start border-info border-4 mt-4">
+                            <h6 class="alert-heading fw-bold"><i class="fa-solid fa-comment-dots me-2"></i>Admin Remark</h6>
+                            <p class="mb-0">{{ complaint.admin_remark }}</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Meta Info & Admin Controls -->
+        <div class="col-lg-4 mb-4">
+            <!-- Details Card -->
+            <div class="card mb-4">
+                <div class="card-body p-4">
+                    <h5 class="fw-bold mb-3 border-bottom pb-2">Information</h5>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-3">
+                            <span class="text-muted d-block small">Student Name</span>
+                            <span class="fw-medium"><i class="fa-regular fa-user me-2"></i>{{ complaint.student_name }}</span>
+                        </li>
+                        <li class="mb-3">
+                            <span class="text-muted d-block small">Department</span>
+                            <span class="fw-medium"><i class="fa-solid fa-building me-2"></i>{{ complaint.department }}</span>
+                        </li>
+                        <li class="mb-3">
+                            <span class="text-muted d-block small">Category</span>
+                            <span class="fw-medium"><i class="fa-solid fa-layer-group me-2"></i>{{ complaint.category }}</span>
+                        </li>
+                        <li class="mb-3">
+                            <span class="text-muted d-block small">Priority</span>
+                            {% if complaint.priority == 'High' %}
+                                <span class="text-danger fw-bold"><i class="fa-solid fa-angles-up me-2"></i>High</span>
+                            {% elif complaint.priority == 'Medium' %}
+                                <span class="text-warning fw-bold"><i class="fa-solid fa-angle-up me-2"></i>Medium</span>
+                            {% else %}
+                                <span class="text-success fw-bold"><i class="fa-solid fa-angle-down me-2"></i>Low</span>
+                            {% endif %}
+                        </li>
+                        <li class="mb-3">
+                            <span class="text-muted d-block small">Submitted On</span>
+                            <span class="fw-medium"><i class="fa-regular fa-calendar me-2"></i>{{ complaint.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Admin Controls Card (Visible for demo) -->
+            <div class="card border-primary">
+                <div class="card-header bg-primary text-white p-3">
+                    <h5 class="mb-0 fw-bold"><i class="fa-solid fa-shield-halved me-2"></i>Admin Controls</h5>
+                </div>
+                <div class="card-body p-4">
+                    <form action="{{ url_for('admin.update_complaint', id=complaint.id) }}" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Update Status</label>
+                            <select class="form-select" name="status">
+                                <option value="Pending" {% if complaint.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                <option value="In Progress" {% if complaint.status == 'In Progress' %}selected{% endif %}>In Progress</option>
+                                <option value="Resolved" {% if complaint.status == 'Resolved' %}selected{% endif %}>Resolved</option>
+                                <option value="Rejected" {% if complaint.status == 'Rejected' %}selected{% endif %}>Rejected</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Admin Remarks</label>
+                            <textarea class="form-control" name="admin_remark" rows="3" placeholder="Add resolution notes or reason for rejection...">{{ complaint.admin_remark or '' }}</textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Update Complaint</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

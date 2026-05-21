@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section text-center">
+    <div class="container">
+        <h1 class="hero-title animate__animated animate__fadeInDown">Smart Campus, Better Life</h1>
+        <p class="lead mb-4 animate__animated animate__fadeInUp">Report issues, track progress, and help us improve our college environment efficiently.</p>
+        <div class="d-flex justify-content-center gap-3 animate__animated animate__fadeInUp">
+            <a href="{{ url_for('main.submit_complaint') }}" class="btn btn-light btn-lg px-4 fw-bold text-primary">
+                <i class="fa-solid fa-pen-to-square me-2"></i> File a Complaint
+            </a>
+            <a href="{{ url_for('main.track_complaint') }}" class="btn btn-outline-light btn-lg px-4 fw-bold">
+                <i class="fa-solid fa-magnifying-glass me-2"></i> Track Status
+            </a>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <!-- Features -->
+    <div class="row text-center mb-5">
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 p-4">
+                <div class="card-body">
+                    <i class="fa-solid fa-bolt text-primary fs-1 mb-3"></i>
+                    <h4 class="card-title fw-bold">Fast Reporting</h4>
+                    <p class="card-text text-muted">Submit your complaints in less than a minute without any login hassle.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 p-4">
+                <div class="card-body">
+                    <i class="fa-solid fa-chart-line text-primary fs-1 mb-3"></i>
+                    <h4 class="card-title fw-bold">Real-time Tracking</h4>
+                    <p class="card-text text-muted">Use your unique Tracking ID to check the real-time status of your complaint.</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-4">
+            <div class="card h-100 p-4">
+                <div class="card-body">
+                    <i class="fa-solid fa-check-double text-primary fs-1 mb-3"></i>
+                    <h4 class="card-title fw-bold">Quick Resolution</h4>
+                    <p class="card-text text-muted">Our dedicated admin team ensures timely updates and effective resolutions.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Preview -->
+    <div class="card p-5 bg-white text-center mb-5">
+        <h3 class="fw-bold mb-4">System Transparency</h3>
+        <div class="row">
+            <div class="col-md-4 mb-3">
+                <h2 class="display-4 fw-bold text-primary">{{ stats.total }}</h2>
+                <p class="text-muted fw-medium text-uppercase tracking-wide">Total Complaints</p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h2 class="display-4 fw-bold text-warning">{{ stats.pending }}</h2>
+                <p class="text-muted fw-medium text-uppercase tracking-wide">Pending</p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h2 class="display-4 fw-bold text-success">{{ stats.resolved }}</h2>
+                <p class="text-muted fw-medium text-uppercase tracking-wide">Resolved</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

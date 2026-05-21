@@ -1,0 +1,119 @@
+{% extends 'base.html' %}
+{% block title %}Complaint Detail - {{ complaint.complaint_id }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12 mb-3">
+        <a href="{{ url_for('student.complaint_history') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-2"></i>Back to History</a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8 mb-4">
+        <div class="card shadow h-100">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h5 class="m-0 font-weight-bold text-primary">{{ complaint.title }}</h5>
+                <span class="font-monospace text-muted">ID: {{ complaint.complaint_id }}</span>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <div class="text-muted small text-uppercase fw-bold mb-1">Status</div>
+                        {% if complaint.status == 'Pending' %}
+                            <span class="badge bg-warning text-dark fs-6">{{ complaint.status }}</span>
+                        {% elif complaint.status == 'In Progress' %}
+                            <span class="badge bg-info text-dark fs-6">{{ complaint.status }}</span>
+                        {% elif complaint.status == 'Resolved' %}
+                            <span class="badge bg-success fs-6">{{ complaint.status }}</span>
+                        {% else %}
+                            <span class="badge bg-danger fs-6">{{ complaint.status }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-4 mb-3 mb-md-0">
+                        <div class="text-muted small text-uppercase fw-bold mb-1">Category</div>
+                        <span class="fs-6">{{ complaint.category }}</span>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small text-uppercase fw-bold mb-1">Priority</div>
+                        {% if complaint.priority == 'High' %}
+                            <span class="text-danger fw-bold fs-6"><i class="fas fa-arrow-up me-1"></i>High</span>
+                        {% elif complaint.priority == 'Medium' %}
+                            <span class="text-warning fw-bold fs-6"><i class="fas fa-minus me-1"></i>Medium</span>
+                        {% else %}
+                            <span class="text-info fw-bold fs-6"><i class="fas fa-arrow-down me-1"></i>Low</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <hr>
+
+                <div class="mb-4">
+                    <div class="text-muted small text-uppercase fw-bold mb-2">Description</div>
+                    <p style="white-space: pre-wrap;">{{ complaint.description }}</p>
+                </div>
+
+                {% if complaint.attachment_path %}
+                <div class="mb-4 p-3 bg-light rounded border">
+                    <div class="text-muted small text-uppercase fw-bold mb-2"><i class="fas fa-paperclip me-2"></i>Attachment</div>
+                    <a href="{{ url_for('static', filename='uploads/' + complaint.attachment_path) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                        <i class="fas fa-download me-1"></i> Download / View Attachment
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            <div class="card-footer bg-light text-muted small">
+                Submitted on: {{ complaint.created_at.strftime('%B %d, %Y at %I:%M %p') }}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 mb-4">
+        <div class="card shadow mb-4">
+            <div class="card-header bg-white py-3">
+                <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-user-tie me-2"></i>Admin Feedback</h6>
+            </div>
+            <div class="card-body">
+                {% if complaint.admin_remark %}
+                    <div class="alert alert-secondary border-0 border-start border-4 border-primary">
+                        <p class="mb-0" style="white-space: pre-wrap;">{{ complaint.admin_remark }}</p>
+                    </div>
+                    <div class="text-muted small mt-2 text-end">
+                        Last updated: {{ complaint.updated_at.strftime('%B %d, %Y') }}
+                    </div>
+                {% else %}
+                    <div class="text-center py-4 text-muted">
+                        <i class="fas fa-clock fa-3x mb-3 text-light"></i>
+                        <p class="mb-0">Awaiting admin review and remarks.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card shadow">
+            <div class="card-header bg-white py-3">
+                <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-history me-2"></i>Timeline</h6>
+            </div>
+            <div class="card-body">
+                <ul class="list-group list-group-flush border-start border-2 border-primary ms-2 rounded-0">
+                    <li class="list-group-item border-0 position-relative py-3">
+                        <span class="position-absolute top-50 start-0 translate-middle p-2 bg-primary border border-light rounded-circle"></span>
+                        <div class="ps-3">
+                            <strong class="d-block text-primary">Complaint Submitted</strong>
+                            <small class="text-muted">{{ complaint.created_at.strftime('%b %d, %Y %H:%M') }}</small>
+                        </div>
+                    </li>
+                    {% if complaint.status != 'Pending' %}
+                    <li class="list-group-item border-0 position-relative py-3">
+                        <span class="position-absolute top-50 start-0 translate-middle p-2 bg-success border border-light rounded-circle"></span>
+                        <div class="ps-3">
+                            <strong class="d-block text-success">Status Updated: {{ complaint.status }}</strong>
+                            <small class="text-muted">{{ complaint.updated_at.strftime('%b %d, %Y %H:%M') }}</small>
+                        </div>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold text-primary"><i class="fa-solid fa-pen-to-square me-2"></i>Submit a Complaint</h2>
+                    <p class="text-muted">Fill out the form below to report an issue. No login required.</p>
+                </div>
+                
+                <form action="{{ url_for('main.submit_complaint') }}" method="POST" enctype="multipart/form-data">
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label fw-semibold">Full Name *</label>
+                            <input type="text" class="form-control" name="student_name" required placeholder="John Doe">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Email Address *</label>
+                            <input type="email" class="form-control" name="email" required placeholder="john@example.com">
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label fw-semibold">Department *</label>
+                            <select class="form-select" name="department" required>
+                                <option value="" selected disabled>Select Department</option>
+                                <option value="Computer Science">Computer Science</option>
+                                <option value="Information Technology">Information Technology</option>
+                                <option value="Electronics">Electronics</option>
+                                <option value="Mechanical">Mechanical</option>
+                                <option value="Civil">Civil</option>
+                                <option value="Business Administration">Business Administration</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Category *</label>
+                            <select class="form-select" name="category" required>
+                                <option value="" selected disabled>Select Category</option>
+                                <option value="Academics">Academics</option>
+                                <option value="Hostel">Hostel</option>
+                                <option value="Infrastructure">Infrastructure</option>
+                                <option value="Library">Library</option>
+                                <option value="Cafeteria">Cafeteria</option>
+                                <option value="IT/Wi-Fi">IT / Wi-Fi</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Complaint Title *</label>
+                        <input type="text" class="form-control" name="title" required placeholder="Brief summary of the issue">
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Description *</label>
+                        <textarea class="form-control" name="description" rows="5" required placeholder="Provide detailed information about your complaint..."></textarea>
+                    </div>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label fw-semibold">Priority Level *</label>
+                            <select class="form-select" name="priority" required>
+                                <option value="Low" selected>Low (Standard timeframe)</option>
+                                <option value="Medium">Medium (Needs attention)</option>
+                                <option value="High">High (Urgent action required)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Attachment (Optional)</label>
+                            <input class="form-control" type="file" name="attachment" accept=".png,.jpg,.jpeg,.pdf,.doc,.docx">
+                            <div class="form-text">Allowed: JPG, PNG, PDF, DOC (Max 16MB)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary btn-lg">Submit Complaint <i class="fa-solid fa-paper-plane ms-2"></i></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

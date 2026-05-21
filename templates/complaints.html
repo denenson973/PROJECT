@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <!-- Sidebar -->
+        <div class="col-md-3 col-lg-2 sidebar py-4">
+            <h5 class="text-uppercase text-muted fw-bold mb-4 px-3 fs-6">Admin Menu</h5>
+            <div class="nav flex-column px-2">
+                <a href="{{ url_for('admin.dashboard') }}" class="nav-link"><i class="fa-solid fa-gauge me-2"></i> Dashboard</a>
+                <a href="{{ url_for('admin.list_complaints') }}" class="nav-link active"><i class="fa-solid fa-list me-2"></i> All Complaints</a>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-9 col-lg-10 p-4 p-md-5">
+            <h2 class="fw-bold mb-4">All Complaints</h2>
+
+            <!-- Filters -->
+            <div class="card p-4 mb-4 bg-light border-0">
+                <form action="{{ url_for('admin.list_complaints') }}" method="GET" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Search</label>
+                        <input type="text" class="form-control" name="search" placeholder="ID, Title or Student Name" value="{{ request.args.get('search', '') }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Status</label>
+                        <select class="form-select" name="status">
+                            <option value="">All Statuses</option>
+                            <option value="Pending" {% if request.args.get('status') == 'Pending' %}selected{% endif %}>Pending</option>
+                            <option value="In Progress" {% if request.args.get('status') == 'In Progress' %}selected{% endif %}>In Progress</option>
+                            <option value="Resolved" {% if request.args.get('status') == 'Resolved' %}selected{% endif %}>Resolved</option>
+                            <option value="Rejected" {% if request.args.get('status') == 'Rejected' %}selected{% endif %}>Rejected</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Category</label>
+                        <select class="form-select" name="category">
+                            <option value="">All Categories</option>
+                            <option value="Academics" {% if request.args.get('category') == 'Academics' %}selected{% endif %}>Academics</option>
+                            <option value="Hostel" {% if request.args.get('category') == 'Hostel' %}selected{% endif %}>Hostel</option>
+                            <option value="Infrastructure" {% if request.args.get('category') == 'Infrastructure' %}selected{% endif %}>Infrastructure</option>
+                            <option value="Library" {% if request.args.get('category') == 'Library' %}selected{% endif %}>Library</option>
+                            <option value="Cafeteria" {% if request.args.get('category') == 'Cafeteria' %}selected{% endif %}>Cafeteria</option>
+                            <option value="IT/Wi-Fi" {% if request.args.get('category') == 'IT/Wi-Fi' %}selected{% endif %}>IT/Wi-Fi</option>
+                            <option value="Other" {% if request.args.get('category') == 'Other' %}selected{% endif %}>Other</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-primary w-100"><i class="fa-solid fa-filter me-2"></i>Filter</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Table -->
+            <div class="card p-0 overflow-hidden shadow-sm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th class="px-4">ID</th>
+                                <th>Student</th>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th class="px-4">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in pagination.items %}
+                            <tr>
+                                <td class="px-4 fw-medium">{{ c.complaint_id }}</td>
+                                <td>{{ c.student_name }}<br><small class="text-muted">{{ c.department }}</small></td>
+                                <td class="text-truncate" style="max-width: 200px;" title="{{ c.title }}">{{ c.title }}</td>
+                                <td>{{ c.category }}</td>
+                                <td>
+                                    {% if c.priority == 'High' %}<span class="text-danger fw-bold">High</span>
+                                    {% elif c.priority == 'Medium' %}<span class="text-warning fw-bold">Medium</span>
+                                    {% else %}<span class="text-success fw-bold">Low</span>{% endif %}
+                                </td>
+                                <td>
+                                    {% if c.status == 'Pending' %}<span class="badge bg-warning text-dark">Pending</span>
+                                    {% elif c.status == 'In Progress' %}<span class="badge bg-info text-dark">In Progress</span>
+                                    {% elif c.status == 'Resolved' %}<span class="badge bg-success">Resolved</span>
+                                    {% elif c.status == 'Rejected' %}<span class="badge bg-danger">Rejected</span>{% endif %}
+                                </td>
+                                <td class="text-muted small">{{ c.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td class="px-4">
+                                    <a href="{{ url_for('main.complaint_detail', id=c.id) }}" class="btn btn-sm btn-outline-primary">Manage</a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="8" class="text-center py-5 text-muted">No complaints found matching the criteria.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Pagination -->
+                {% if pagination.pages > 1 %}
+                <div class="card-footer bg-white border-top p-3">
+                    <nav>
+                        <ul class="pagination justify-content-center mb-0">
+                            {% if pagination.has_prev %}
+                            <li class="page-item"><a class="page-link" href="{{ url_for('admin.list_complaints', page=pagination.prev_num, search=request.args.get('search'), status=request.args.get('status'), category=request.args.get('category')) }}">Previous</a></li>
+                            {% else %}
+                            <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                            {% endif %}
+                            
+                            {% for page_num in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                                {% if page_num %}
+                                    {% if page_num == pagination.page %}
+                                        <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
+                                    {% else %}
+                                        <li class="page-item"><a class="page-link" href="{{ url_for('admin.list_complaints', page=page_num, search=request.args.get('search'), status=request.args.get('status'), category=request.args.get('category')) }}">{{ page_num }}</a></li>
+                                    {% endif %}
+                                {% else %}
+                                    <li class="page-item disabled"><span class="page-link">...</span></li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if pagination.has_next %}
+                            <li class="page-item"><a class="page-link" href="{{ url_for('admin.list_complaints', page=pagination.next_num, search=request.args.get('search'), status=request.args.get('status'), category=request.args.get('category')) }}">Next</a></li>
+                            {% else %}
+                            <li class="page-item disabled"><span class="page-link">Next</span></li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
